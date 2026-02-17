@@ -1,6 +1,6 @@
 # Cloudflare AI Chat Platform
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mehrebartar2014-lgtm/mehrbartar)
 
 A production-ready, full-stack AI chat application built on Cloudflare Workers. Features durable chat sessions powered by AI Agents, tool calling (weather, web search, MCP integration), streaming responses, model switching, and a modern React frontend with shadcn/ui.
 
@@ -102,7 +102,7 @@ bunx wrangler deploy
 - Custom domain: `wrangler deploy --name your-app`.
 - Environment vars: Set via Cloudflare Dashboard.
 
-[cloudflarebutton]
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mehrebartar2014-lgtm/mehrbartar)
 
 ## 📚 API Endpoints
 
