@@ -20,18 +20,19 @@ interface AuthState {
   error: string | null;
   login: (phone: string) => Promise<void>;
   verifyOtp: (code: string) => Promise<boolean>;
+  addRequest: (title: string, type: UserRequest['type']) => void;
   updateRequestStatus: (id: string, status: UserRequest['status']) => void;
   logout: () => void;
 }
 const MOCK_REQUESTS: UserRequest[] = [
-  { id: '1', title: 'د��خواست وام مسکن طرح ملی', type: 'Banking', status: 'Reviewing', date: '۱۴۰۳/۰��/۱۵' },
-  { id: '2', title: 'اظهارنامه مال��اتی عملکرد سال ۱۴۰۲', type: 'Tax', status: 'Completed', date: '۱۴۰۳/۰۱/۱۰' },
-  { id: '3', title: 'ثبت تغییرات شرکت - افزایش سرمایه', type: 'Corporate', status: 'Pending', date: '۱۴۰۳/۰۲/۲۸' },
+  { id: '1', title: 'درخواست وام مسکن طرح ملی', type: 'Banking', status: 'Reviewing', date: '۱۴۰۳/۰۲/۱۵' },
+  { id: '2', title: 'اظهارنامه مالیاتی عملکرد سال ۱۴۰۲', type: 'Tax', status: 'Completed', date: '۱۴۰۳/۰۱/۱۰' },
+  { id: '3', title: 'ثبت تغییرات شرکت - افزایش سرمای��', type: 'Corporate', status: 'Pending', date: '۱۴۰۳/۰۲/۲۸' },
 ];
 export const useAuthStore = create<AuthState>((set) => ({
   isLoggedIn: !!localStorage.getItem('auth_token'),
   user: JSON.parse(localStorage.getItem('user_data') || 'null'),
-  requests: !!localStorage.getItem('auth_token') ? MOCK_REQUESTS : [],
+  requests: localStorage.getItem('auth_token') ? MOCK_REQUESTS : [],
   isLoading: false,
   isVerifying: false,
   tempPhone: null,
@@ -42,15 +43,15 @@ export const useAuthStore = create<AuthState>((set) => ({
       await new Promise((resolve) => setTimeout(resolve, 1500));
       set({ isVerifying: true, tempPhone: phone, isLoading: false });
     } catch (err) {
-      set({ error: 'خطا در ارسال کد تایید', isLoading: false });
+      set({ error: 'خطا در ارسال کد تایی��', isLoading: false });
     }
   },
   verifyOtp: async (code: string) => {
     set({ isLoading: true, error: null });
     try {
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      if (code === '1234') { 
-        const userData = { phone: '09123456789', name: 'رضا محمدی' };
+      if (code === '1234') {
+        const userData = { phone: '09123456789', name: 'رضا محمد��' };
         localStorage.setItem('auth_token', 'mock_token_123');
         localStorage.setItem('user_data', JSON.stringify(userData));
         set({
@@ -63,13 +64,25 @@ export const useAuthStore = create<AuthState>((set) => ({
         });
         return true;
       } else {
-        set({ error: 'کد تایید اشتباه است', isLoading: false });
+        set({ error: 'کد تایید ا��تباه است', isLoading: false });
         return false;
       }
     } catch (err) {
       set({ error: 'خطا در تایید کد', isLoading: false });
       return false;
     }
+  },
+  addRequest: (title, type) => {
+    const newRequest: UserRequest = {
+      id: Math.random().toString(36).substr(2, 9),
+      title,
+      type,
+      status: 'Pending',
+      date: new Intl.DateTimeFormat('fa-IR').format(new Date()),
+    };
+    set((state) => ({
+      requests: [newRequest, ...state.requests],
+    }));
   },
   updateRequestStatus: (id, status) => {
     set((state) => ({
