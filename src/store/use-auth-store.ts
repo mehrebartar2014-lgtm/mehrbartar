@@ -1,4 +1,11 @@
 import { create } from 'zustand';
+export interface UserRequest {
+  id: string;
+  title: string;
+  type: 'Banking' | 'Tax' | 'Corporate';
+  status: 'Pending' | 'Reviewing' | 'Completed';
+  date: string;
+}
 interface User {
   phone: string;
   name?: string;
@@ -6,17 +13,25 @@ interface User {
 interface AuthState {
   isLoggedIn: boolean;
   user: User | null;
+  requests: UserRequest[];
   isLoading: boolean;
   isVerifying: boolean;
   tempPhone: string | null;
   error: string | null;
   login: (phone: string) => Promise<void>;
   verifyOtp: (code: string) => Promise<boolean>;
+  updateRequestStatus: (id: string, status: UserRequest['status']) => void;
   logout: () => void;
 }
+const MOCK_REQUESTS: UserRequest[] = [
+  { id: '1', title: 'د��خواست وام مسکن طرح ملی', type: 'Banking', status: 'Reviewing', date: '۱۴۰۳/۰��/۱۵' },
+  { id: '2', title: 'اظهارنامه مال��اتی عملکرد سال ۱۴۰۲', type: 'Tax', status: 'Completed', date: '۱۴۰۳/۰۱/۱۰' },
+  { id: '3', title: 'ثبت تغییرات شرکت - افزایش سرمایه', type: 'Corporate', status: 'Pending', date: '۱۴۰۳/۰۲/۲۸' },
+];
 export const useAuthStore = create<AuthState>((set) => ({
   isLoggedIn: !!localStorage.getItem('auth_token'),
   user: JSON.parse(localStorage.getItem('user_data') || 'null'),
+  requests: !!localStorage.getItem('auth_token') ? MOCK_REQUESTS : [],
   isLoading: false,
   isVerifying: false,
   tempPhone: null,
@@ -24,7 +39,6 @@ export const useAuthStore = create<AuthState>((set) => ({
   login: async (phone: string) => {
     set({ isLoading: true, error: null });
     try {
-      // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 1500));
       set({ isVerifying: true, tempPhone: phone, isLoading: false });
     } catch (err) {
@@ -34,18 +48,18 @@ export const useAuthStore = create<AuthState>((set) => ({
   verifyOtp: async (code: string) => {
     set({ isLoading: true, error: null });
     try {
-      // Simulate API verification
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      if (code === '1234') { // Mock OTP
-        const userData = { phone: '09123456789', name: 'کاربر مهمان' };
+      if (code === '1234') { 
+        const userData = { phone: '09123456789', name: 'رضا محمدی' };
         localStorage.setItem('auth_token', 'mock_token_123');
         localStorage.setItem('user_data', JSON.stringify(userData));
-        set({ 
-          isLoggedIn: true, 
-          user: userData, 
-          isVerifying: false, 
+        set({
+          isLoggedIn: true,
+          user: userData,
+          requests: MOCK_REQUESTS,
+          isVerifying: false,
           tempPhone: null,
-          isLoading: false 
+          isLoading: false
         });
         return true;
       } else {
@@ -57,9 +71,14 @@ export const useAuthStore = create<AuthState>((set) => ({
       return false;
     }
   },
+  updateRequestStatus: (id, status) => {
+    set((state) => ({
+      requests: state.requests.map((r) => (r.id === id ? { ...r, status } : r)),
+    }));
+  },
   logout: () => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user_data');
-    set({ isLoggedIn: false, user: null, isVerifying: false, tempPhone: null });
+    set({ isLoggedIn: false, user: null, requests: [], isVerifying: false, tempPhone: null });
   },
 }));
