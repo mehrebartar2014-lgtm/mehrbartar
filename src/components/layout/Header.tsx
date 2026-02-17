@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Menu, X, User, Phone, LogOut, FileText, ChevronDown, LayoutDashboard } from "lucide-react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Menu, X, User, Phone, LogOut, FileText, ChevronDown, LayoutDashboard, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,10 +14,10 @@ import { useAuthStore } from "@/store/use-auth-store";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { cn } from "@/lib/utils";
 const NAV_LINKS = [
-  { name: "صفحه اصلی", href: "/" },
-  { name: "بانکی و تسهیلات", href: "/#services" },
+  { name: "صفحه اصلی", href: "/#home" },
+  { name: "خدمات ما", href: "/#services" },
   { name: "سوالات متداول", href: "/#faq" },
-  { name: "نظرات کاربران", href: "/#testimonials" },
+  { name: "ارتباط با ما", href: "/#contact" },
 ];
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -27,6 +27,7 @@ export function Header() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 40);
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -35,6 +36,19 @@ export function Header() {
   const handleLogout = () => {
     logout();
     navigate("/");
+  };
+  const handleNavClick = (href: string) => {
+    setIsMobileMenuOpen(false);
+    if (location.pathname !== "/") {
+      navigate("/");
+      setTimeout(() => {
+        const id = href.split("#")[1];
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    } else {
+      const id = href.split("#")[1];
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    }
   };
   return (
     <>
@@ -54,25 +68,25 @@ export function Header() {
                   <span className="text-white font-bold text-xl">M</span>
                 </div>
                 <span className="text-xl font-bold tracking-tight text-white">
-                  مه�� <span className="text-brand-red">برتر</span>
+                  مهر <span className="text-brand-red">برتر</span>
                 </span>
               </Link>
               <nav className="hidden md:flex items-center gap-8">
                 {NAV_LINKS.map((link) => (
-                  <Link
+                  <button
                     key={link.name}
-                    to={link.href}
+                    onClick={() => handleNavClick(link.href)}
                     className="text-sm font-medium text-muted-foreground hover:text-brand-red transition-colors"
                   >
                     {link.name}
-                  </Link>
+                  </button>
                 ))}
               </nav>
             </div>
             <div className="hidden md:flex items-center gap-4">
-              <Button variant="ghost" className="text-white gap-2 hover:bg-white/5">
-                <Phone className="w-4 h-4 text-brand-red" />
-                <span className="ltr font-mono text-sm">۰۲۱-۱۲۳۴۵۶</span>
+              <Button variant="ghost" className="text-white gap-2 hover:bg-white/5 ltr font-mono text-sm">
+                <Phone className="w-4 h-4 text-brand-red ltr" />
+                ۰۲۱-۱۲۳۴۵۶
               </Button>
               {isLoggedIn ? (
                 <DropdownMenu>
@@ -94,7 +108,7 @@ export function Header() {
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem className="flex-row-reverse gap-2 hover:bg-brand-red/10 focus:bg-brand-red/10 cursor-pointer py-3 rounded-xl transition-colors">
-                      <FileText className="w-4 h-4" /> درخواست‌های ��ن
+                      <FileText className="w-4 h-4" /> درخواست‌های من
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-white/5" />
                     <DropdownMenuItem
@@ -128,20 +142,22 @@ export function Header() {
           <div className="md:hidden absolute top-full left-0 right-0 bg-brand-dark/95 backdrop-blur-2xl border-b border-white/10 animate-in slide-in-from-top duration-300">
             <div className="px-4 py-8 space-y-6">
               {NAV_LINKS.map((link) => (
-                <Link
+                <button
                   key={link.name}
-                  to={link.href}
-                  className="block text-xl font-bold text-white hover:text-brand-red transition-colors"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="block w-full text-right text-xl font-bold text-white hover:text-brand-red transition-colors"
+                  onClick={() => handleNavClick(link.href)}
                 >
                   {link.name}
-                </Link>
+                </button>
               ))}
               <hr className="border-white/10" />
+              <div className="flex items-center gap-3 text-muted-foreground text-sm px-2">
+                <MapPin className="w-5 h-5 text-brand-red" /> تهران، ولیعصر، برج ونک
+              </div>
               {isLoggedIn ? (
                 <div className="space-y-4">
-                  <Link 
-                    to="/dashboard" 
+                  <Link
+                    to="/dashboard"
                     className="flex items-center gap-3 text-white font-bold text-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >

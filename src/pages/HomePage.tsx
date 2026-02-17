@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   ArrowLeft,
   HandCoins,
@@ -10,7 +10,9 @@ import {
   MessageSquare,
   HelpCircle,
   Star,
-  Quote
+  Quote,
+  CheckCircle2,
+  Sparkles
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -23,18 +25,19 @@ import {
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ChatWidget } from "@/components/chat/ChatWidget";
+import { AuthModal } from "@/components/auth/AuthModal";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 const SERVICES = [
   {
-    title: "تسهیلات ��انکی",
+    title: "تسهیلات بانکی",
     desc: "مشاوره و پیگیری انواع وام‌های مسکن، تولید و شخصی در کمترین زمان ممکن.",
     icon: HandCoins,
     color: "bg-red-500/10 text-red-500",
     id: "banking"
   },
   {
-    title: "امور ما��یاتی",
+    title: "امور مالیاتی",
     desc: "تنظیم اظهارنامه، دفاع مالیاتی و کاهش قانونی مالیات برای اشخاص و شرکت‌ها.",
     icon: FileText,
     color: "bg-orange-500/10 text-orange-500",
@@ -42,7 +45,7 @@ const SERVICES = [
   },
   {
     title: "خدمات شرکتی",
-    desc: "ثبت شرکت، تغییرات، ثبت برند و کد اقتصادی با استانداردهای رسمی.",
+    desc: "ثبت شرکت، تغییرات، ثبت ��رند و کد اقتصادی با استانداردهای رسمی.",
     icon: Building2,
     color: "bg-blue-500/10 text-blue-500",
     id: "corporate"
@@ -58,31 +61,39 @@ const TESTIMONIALS = [
   {
     name: "سارا احمدی",
     role: "کارآفرین",
-    text: "دریافت وام مسکن با راهنمایی‌های مهر برتر بسیار سریع‌تر از آنچه فکر می‌کردم انجام شد. پشتیبانی ۲۴ ساعته آن‌ها فوق‌العاده ��ست.",
+    text: "دریافت وام مسکن با ��اهنمایی‌های مهر برتر بسیار سریع‌تر از آنچه فکر می‌کردم انجام شد. پشتیبانی ۲۴ ساعته آن‌ها فوق‌العاده است.",
     avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=100&h=100"
   },
   {
     name: "محسن کریمی",
-    role: "توس��ه‌دهنده مستقل",
-    text: "هوش مصنوعی مهر برتر در هر لحظه پاسخگوی سوالات پیچیده بانکی من بود. آینده خدمات اداری واقعاً همین‌جاست.",
+    role: "توسعه‌دهنده مستقل",
+    text: "هوش مصنوعی مهر برتر در هر لحظه پاسخگوی سوا��ات پیچیده بانکی من بود. آینده خدمات اداری واقعاً همین‌جاست.",
     avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100&h=100"
   }
 ];
 const FAQS = [
   {
-    q: "چگونه می‌توانم برای وام بانکی اقدام کنم؟",
-    a: "ابتدا از طریق پنل کاربری ثبت‌نام کنید، سپس در بخش ��دمات بانکی، نوع تسهیلات مورد نظر را انتخاب نمایید تا کارشناسان ما با شما تماس بگیرند."
+    q: "مدارک مورد نیاز برای درخواست وام چیست؟",
+    a: "مدارک پایه شامل کارت ملی�� شناسنامه، فیش حقوقی یا جواز کسب و پرینت حساب بانکی ۶ ماهه است. بسته به نوع وام، مدارک تکمیلی توسط کارشناس اعلام می‌شود."
   },
   {
-    q: "هزینه خدمات مشاوره مالیاتی چقدر است؟",
-    a: "هزینه‌ها بسته به حجم فعالیت و نوع خدمات (شخصی یا شرکتی) متفاوت است. می‌توانید ��ز طریق دستیار هوشمند تخمین اولیه دریافت کنید."
+    q: "زمان تقریبی تایید تسهیلات چقدر است؟",
+    a: "در پلتفرم مهر برتر، فرآیند ارزیابی اولیه ظرف ۲۴ ساعت انجام شده و در صورت تکمیل مدارک، زمان تایید نهایی بین ۱۰ تا ۱۵ روز کاری متغیر است."
   },
   {
-    q: "آیا ثبت شرکت به صورت کاملاً آنلاین انجام می‌شود؟",
-    a: "بله، مهر برتر تمامی مراحل از تنظیم اساسنامه تا دریافت آگهی روزنامه رسمی را به صورت الکترونیک برای شما انجام می‌دهد."
+    q: "آیا استعلام رتبه اعتباری رایگان انجام می‌شود؟",
+    a: "بله، کاربران ثبت‌نام شده ��ی‌توانند یک بار در ماه رتبه اعتباری خود را به صورت رایگان از طریق پنل کاربری استعلام بگیرند."
+  },
+  {
+    q: "نحوه ثبت‌نام با شماره موبایل چگونه است؟",
+    a: "بسیار ساده! کافیست روی دکمه ورود/ثبت‌نام کلیک کرده، شماره خود را وارد کنید و کد تایید ارسالی (OTP) را در کادر مربوطه بنویسید."
   }
 ];
 export function HomePage() {
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const openChat = () => {
+    window.dispatchEvent(new CustomEvent('open-ai-chat'));
+  };
   return (
     <div className="min-h-screen bg-brand-black text-white selection:bg-brand-red selection:text-white scroll-smooth">
       <Header />
@@ -104,13 +115,22 @@ export function HomePage() {
                 <span className="text-gradient-red">بانکی در دستان شماست</span>
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto mb-10 leading-relaxed">
-                مهر برتر با استفاده از هوش مصنوعی و تیمی م��خصص، تمامی فرآیندهای پیچیده بانکی، مالیاتی و اداری شما را ساده، شفاف و ��ریع می‌کند.
+                مهر برتر با استفاده ا�� هوش مصنوعی و تیمی متخصص، تمامی فرآیندهای پیچیده بانکی، مالیاتی و اداری شما را ��اده، شفاف و سریع می‌کند.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Button size="lg" className="bg-brand-red hover:bg-red-700 text-white px-8 py-7 text-lg w-full sm:w-auto shadow-[0_0_20px_rgba(220,38,38,0.3)]">
+                <Button 
+                  size="lg" 
+                  onClick={() => setIsAuthOpen(true)}
+                  className="bg-brand-red hover:bg-red-700 text-white px-8 py-7 text-lg w-full sm:w-auto shadow-[0_0_20px_rgba(220,38,38,0.3)]"
+                >
                   شروع رایگان
                 </Button>
-                <Button size="lg" variant="outline" className="border-white/10 hover:bg-white/5 text-white px-8 py-7 text-lg w-full sm:w-auto" onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}>
+                <Button 
+                  size="lg" 
+                  variant="outline" 
+                  className="border-white/10 hover:bg-white/5 text-white px-8 py-7 text-lg w-full sm:w-auto" 
+                  onClick={() => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' })}
+                >
                   مشاهده خدمات
                 </Button>
               </div>
@@ -163,11 +183,9 @@ export function HomePage() {
                 <p className="text-muted-foreground">آنچه کاربران درباره تجربه با مهر برتر می‌گویند</p>
               </div>
               <div className="hidden md:flex gap-2">
-                 <Star className="text-brand-red fill-brand-red w-5 h-5" />
-                 <Star className="text-brand-red fill-brand-red w-5 h-5" />
-                 <Star className="text-brand-red fill-brand-red w-5 h-5" />
-                 <Star className="text-brand-red fill-brand-red w-5 h-5" />
-                 <Star className="text-brand-red fill-brand-red w-5 h-5" />
+                 {[...Array(5)].map((_, i) => (
+                   <Star key={i} className="text-brand-red fill-brand-red w-5 h-5" />
+                 ))}
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -220,25 +238,40 @@ export function HomePage() {
             </Accordion>
           </div>
         </section>
-        {/* CTA */}
-        <section className="py-24 relative overflow-hidden">
+        {/* CTA Section */}
+        <section id="cta" className="py-24 relative overflow-hidden">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="glass-card rounded-[3rem] p-12 md:p-20 text-center relative overflow-hidden border-brand-red/20">
-               <div className="absolute top-0 right-0 w-64 h-64 bg-brand-red/10 blur-[100px] -z-10" />
-               <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/10 blur-[100px] -z-10" />
-               <h2 className="text-4xl md:text-6xl font-bold mb-8">همین حالا شروع کنید</h2>
-               <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto">
-                 تیم متخصص ما آماده است تا فرآیندهای اداری شما را به ساده‌ترین شکل ممکن مدیریت کند.
+            <div className="relative rounded-[3rem] p-12 md:p-20 text-center overflow-hidden border border-white/10 bg-gradient-to-br from-brand-red via-brand-black to-brand-black shadow-2xl">
+               <div className="absolute top-0 right-0 w-96 h-96 bg-brand-red/20 blur-[100px] -z-10" />
+               <div className="absolute bottom-0 left-0 w-96 h-96 bg-brand-red/10 blur-[100px] -z-10" />
+               <h2 className="text-4xl md:text-6xl font-bold mb-8 text-white">همین حالا شروع کنید</h2>
+               <p className="text-xl text-white/70 mb-12 max-w-2xl mx-auto">
+                 تیم متخصص ما و هوش مصنوعی مهر برتر آماده‌اند تا فرآیندهای اداری شما را به ساده‌ترین شکل ممکن مدیریت کنند.
                </p>
-               <Button size="lg" className="bg-brand-red hover:bg-red-700 text-white px-12 py-8 text-xl font-bold rounded-2xl shadow-2xl shadow-brand-red/20">
-                 ثبت نام سریع
-               </Button>
+               <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+                 <Button 
+                   size="lg" 
+                   onClick={() => setIsAuthOpen(true)}
+                   className="bg-white text-brand-red hover:bg-white/90 px-12 py-8 text-xl font-bold rounded-2xl shadow-2xl w-full sm:w-auto"
+                 >
+                   شروع ثبت‌نام رایگان
+                 </Button>
+                 <Button 
+                   size="lg" 
+                   variant="outline"
+                   onClick={openChat}
+                   className="border-white/20 text-white hover:bg-white/5 px-12 py-8 text-xl font-bold rounded-2xl w-full sm:w-auto backdrop-blur-md"
+                 >
+                   مشاوره تخصصی
+                 </Button>
+               </div>
             </div>
           </div>
         </section>
       </main>
       <Footer />
       <ChatWidget />
+      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>
   );
 }
