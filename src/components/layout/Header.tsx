@@ -1,94 +1,160 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, User, Phone } from "lucide-react";
+import { Menu, X, User, Phone, LogOut, FileText, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuthStore } from "@/store/use-auth-store";
+import { AuthModal } from "@/components/auth/AuthModal";
 import { cn } from "@/lib/utils";
 const NAV_LINKS = [
-  { name: "صفحه اصلی", href: "/" },
+  { name: "صفحه اصلی", href: "#home" },
   { name: "بانکی و تسهیلات", href: "#services" },
-  { name: "خدمات مالیاتی", href: "#tax" },
-  { name: "درباره ما", href: "#about" },
+  { name: "سوالات متداول", href: "#faq" },
+  { name: "نظرات کاربران", href: "#testimonials" },
 ];
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
   return (
-    <header
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b",
-        isScrolled
-          ? "bg-brand-black/80 backdrop-blur-lg border-white/10 py-3"
-          : "bg-transparent border-transparent py-5"
-      )}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-10 h-10 bg-brand-red rounded-xl flex items-center justify-center shadow-[0_0_15px_rgba(220,38,38,0.5)] group-hover:scale-110 transition-transform">
-                <span className="text-white font-bold text-xl">M</span>
-              </div>
-              <span className="text-xl font-bold tracking-tight text-white">
-                مهر <span className="text-brand-red text-2xl">برتر</span>
-              </span>
-            </Link>
-            <nav className="hidden md:flex items-center gap-6">
+    <>
+      <header
+        className={cn(
+          "fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b",
+          isScrolled
+            ? "bg-brand-black/90 backdrop-blur-xl border-white/10 py-3 border-t-2 border-t-brand-red"
+            : "bg-transparent border-transparent py-6"
+        )}
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-10">
+              <Link to="/" className="flex items-center gap-2 group">
+                <div className="w-10 h-10 bg-brand-red rounded-xl flex items-center justify-center shadow-[0_0_15px_rgba(220,38,38,0.5)] group-hover:rotate-6 transition-transform">
+                  <span className="text-white font-bold text-xl">M</span>
+                </div>
+                <span className="text-xl font-bold tracking-tight text-white">
+                  مهر <span className="text-brand-red">برتر</span>
+                </span>
+              </Link>
+              <nav className="hidden md:flex items-center gap-8">
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.name}
+                    href={link.href}
+                    className="text-sm font-medium text-muted-foreground hover:text-brand-red transition-colors"
+                  >
+                    {link.name}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <div className="hidden md:flex items-center gap-4">
+              <Button variant="ghost" className="text-white gap-2 hover:bg-white/5">
+                <Phone className="w-4 h-4 text-brand-red" />
+                <span className="ltr font-mono">۰۲۱-۱۲۳۴۵۶</span>
+              </Button>
+              {isLoggedIn ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button className="bg-white/5 hover:bg-white/10 text-white gap-2 px-4 rounded-xl border border-white/10">
+                      <div className="w-6 h-6 rounded-full bg-brand-red flex items-center justify-center text-[10px] font-bold">
+                        {user?.name?.slice(0, 1) || "U"}
+                      </div>
+                      <span className="text-sm">{user?.name || "کاربر"}</span>
+                      <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="bg-brand-dark border-white/10 text-white w-56 p-2" align="end">
+                    <DropdownMenuLabel className="text-right">پنل کاربری</DropdownMenuLabel>
+                    <DropdownMenuSeparator className="bg-white/5" />
+                    <DropdownMenuItem className="flex-row-reverse gap-2 hover:bg-brand-red/10 focus:bg-brand-red/10 cursor-pointer py-3 rounded-lg">
+                      <User className="w-4 h-4" /> پروفایل من
+                    </DropdownMenuItem>
+                    <DropdownMenuItem className="flex-row-reverse gap-2 hover:bg-brand-red/10 focus:bg-brand-red/10 cursor-pointer py-3 rounded-lg">
+                      <FileText className="w-4 h-4" /> درخواست‌های من
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="bg-white/5" />
+                    <DropdownMenuItem 
+                      onClick={logout}
+                      className="flex-row-reverse gap-2 text-brand-red hover:bg-brand-red/10 focus:bg-brand-red/10 cursor-pointer py-3 rounded-lg"
+                    >
+                      <LogOut className="w-4 h-4" /> خروج از حساب
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Button 
+                  onClick={() => setIsAuthModalOpen(true)}
+                  className="bg-brand-red hover:bg-red-700 text-white gap-2 px-6 rounded-xl shadow-lg shadow-brand-red/20"
+                >
+                  <User className="w-4 h-4" />
+                  ورود / ثبت‌نام
+                </Button>
+              )}
+            </div>
+            <button
+              className="md:hidden text-white"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+        {/* Mobile Menu */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden absolute top-full left-0 right-0 bg-brand-dark/95 backdrop-blur-2xl border-b border-white/10 animate-in slide-in-from-top duration-300">
+            <div className="px-4 py-8 space-y-6">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
-                  className="text-sm font-medium text-muted-foreground hover:text-white transition-colors"
+                  className="block text-xl font-bold text-white hover:text-brand-red transition-colors"
+                  onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {link.name}
                 </a>
               ))}
-            </nav>
+              <hr className="border-white/10" />
+              {isLoggedIn ? (
+                <div className="space-y-4">
+                  <p className="text-muted-foreground text-sm">وارد شده ��ه عنوان: {user?.phone}</p>
+                  <Button onClick={logout} variant="outline" className="w-full border-brand-red text-brand-red hover:bg-brand-red/10">
+                    خروج از حساب
+                  </Button>
+                </div>
+              ) : (
+                <Button 
+                  onClick={() => {
+                    setIsMobileMenuOpen(false);
+                    setIsAuthModalOpen(true);
+                  }}
+                  className="w-full bg-brand-red hover:bg-red-700 text-white gap-2 py-7 text-lg rounded-2xl"
+                >
+                  <User className="w-5 h-5" />
+                  ورود / ثبت‌نام
+                </Button>
+              )}
+            </div>
           </div>
-          <div className="hidden md:flex items-center gap-4">
-            <Button variant="ghost" className="text-white gap-2">
-              <Phone className="w-4 h-4 text-brand-red" />
-              <span className="ltr font-mono">۰۲۱-۱۲۳۴۵۶</span>
-            </Button>
-            <Button className="bg-brand-red hover:bg-red-700 text-white gap-2 px-6">
-              <User className="w-4 h-4" />
-              ورود / ثبت‌نام
-            </Button>
-          </div>
-          <button
-            className="md:hidden text-white"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          >
-            {isMobileMenuOpen ? <X /> : <Menu />}
-          </button>
-        </div>
-      </div>
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-brand-dark border-b border-white/10 animate-in slide-in-from-top duration-300">
-          <div className="px-4 py-6 space-y-4">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="block text-lg font-medium text-white"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {link.name}
-              </a>
-            ))}
-            <hr className="border-white/10" />
-            <Button className="w-full bg-brand-red hover:bg-red-700 text-white gap-2 py-6 text-lg">
-              <User className="w-5 h-5" />
-              ورود / ثبت‌نام
-            </Button>
-          </div>
-        </div>
-      )}
-    </header>
+        )}
+      </header>
+      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+    </>
   );
 }

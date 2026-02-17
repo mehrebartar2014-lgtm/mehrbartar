@@ -14,7 +14,7 @@ import {
   InputOTPSlot,
 } from "@/components/ui/input-otp";
 import { useAuthStore } from "@/store/use-auth-store";
-import { Loader2, CheckCircle2, Phone } from "lucide-react";
+import { Loader2, CheckCircle2, Phone, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 interface AuthModalProps {
   isOpen: boolean;
@@ -31,13 +31,11 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const isVerifying = useAuthStore((s) => s.isVerifying);
   const error = useAuthStore((s) => s.error);
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
+    let interval: number;
     if (isVerifying && timer > 0) {
       interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
     }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
+    return () => clearInterval(interval);
   }, [isVerifying, timer]);
   const handleSendCode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,7 +53,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
         setTimeout(() => {
           setIsSuccess(false);
           onClose();
-        }, 2500); // Slightly longer delay for UX
+        }, 2000);
       }
     }
   };
@@ -86,7 +84,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 className="space-y-6"
               >
                 <DialogHeader className="text-right">
-                  <DialogTitle className="text-2xl font-bold">ورود / ثبت‌نام</DialogTitle>
+                  <DialogTitle className="text-2xl font-bold">ورود / ثبت‌ن��م</DialogTitle>
                   <DialogDescription className="text-muted-foreground mt-2">
                     برای شروع، شماره موبایل خود را وارد کنید.
                   </DialogDescription>
@@ -104,8 +102,8 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                     />
                   </div>
                   {error && <p className="text-brand-red text-xs text-right">{error}</p>}
-                  <Button
-                    disabled={isLoading}
+                  <Button 
+                    disabled={isLoading} 
                     className="w-full h-12 bg-brand-red hover:bg-red-700 text-lg font-bold"
                   >
                     {isLoading ? <Loader2 className="animate-spin w-5 h-5" /> : "ارسال کد تایید"}
@@ -123,7 +121,7 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 <DialogHeader className="text-right">
                   <DialogTitle className="text-2xl font-bold">تایید شماره</DialogTitle>
                   <DialogDescription className="text-muted-foreground mt-2">
-                    کد ۴ رقمی ارسال شده به ��ماره <span className="text-white ltr inline-block">{phone}</span> را وارد کنید.
+                    کد ۴ رقمی ارسال شده به شماره <span className="text-white ltr inline-block">{phone}</span> را وارد کنید.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="flex flex-col items-center gap-6">
@@ -136,7 +134,6 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                         {slots.map((slot, index) => (
                           <InputOTPSlot
                             key={index}
-                            index={index}
                             {...slot}
                             className="w-14 h-14 text-2xl border-white/10 bg-white/5 rounded-lg focus:border-brand-red"
                           />
@@ -147,12 +144,12 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                   <div className="text-center space-y-2">
                     {timer > 0 ? (
                       <p className="text-sm text-muted-foreground">
-                        ارسال م��دد کد تا {timer} ثانیه دیگر
+                        ارسال مجدد کد تا {timer} ثانیه دیگر
                       </p>
                     ) : (
-                      <Button
-                        variant="link"
-                        onClick={handleSendCode}
+                      <Button 
+                        variant="link" 
+                        onClick={handleSendCode} 
                         className="text-brand-red p-0"
                       >
                         ارسال مجدد کد
